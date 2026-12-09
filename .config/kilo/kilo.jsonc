@@ -45,6 +45,9 @@
       "rg *": "allow"
     },
     "external_directory": {
+      "/home/dhiller/.tokens/*": "deny",
+      "/home/dhiller/Projects/github.com/kubevirt.io/secrets/*": "deny",
+
       "/tmp/*": "allow",
       "/home/dhiller/go/pkg/mod/*": "allow",
       "/home/dhiller/Pictures/Screenshots/*": "allow",
