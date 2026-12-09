@@ -1,0 +1,214 @@
+{
+
+  // OpenCode 2.x configuration for CI agent runs.
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default to a capable open weights model which is currently heavily subsidized.
+  "model": "zai/glm-5.3",
+
+  // Sharing isn't implemented in V2 yet; keep it off by default when it lands because we often expect usage on private data
+  "share": "disabled",
+
+  // OpenCode has really good support for "subagents" which you should consider using.
+  // For example, a simple pattern is to include "ask @sol for architecture review" in your prompts.
+  // The latestPins-tracked model pins below are auto-bumped to the newest
+  // models.dev family member by `just models-apply` (patterns live in
+  // configs/models.json, opencode.latestPins); do not hand-edit those.
+  "agents": {
+    // Other open weights models
+    "muse-spark": { "model": "meta/muse-spark-open", "mode": "subagent" },
+    "inkling": { "model": "inkling/Inkling-2-Small", "mode": "subagent" },
+    // OpenAI models
+    "sol": {
+      "model": "openai/gpt-6.2-sol",
+      "mode": "subagent"
+    },
+    "luna": {
+      "model": "openai/gpt-6-luna#low",
+      "mode": "subagent"
+    },
+    "astra": { "model": "openai/gpt-6.2-astra", "mode": "subagent" },
+    // Gemini models
+    "flash": {
+      "model": "google/gemini-3.8-flash",
+      "mode": "subagent"
+    },
+    "carbon": { "model": "google/gemini-4-carbon", "mode": "subagent" },
+    "hydrogen": { "model": "google/gemini-4-hydrogen", "mode": "subagent" },
+    "neon": { "model": "google/gemini-4-neon", "mode": "subagent" },
+
+    // Anthropic models
+    "sonnet": { "model": "anthropic/claude-sonnet-5-5", "mode": "subagent" },
+    "opus": { "model": "anthropic/claude-opus-5-5", "mode": "subagent" },
+
+    // Built-in override: discovery on a cheap pinned model
+    "explore": { "model": "openai/gpt-6-luna#low", "mode": "subagent" },
+    // Mid-tier worker for mechanical edits and routine multi-step work
+    "terra": {
+      "model": "openai/gpt-6.1-terra#medium",
+      "mode": "subagent",
+      "description": "Mechanical edits, established procedures, and routine multi-step work"
+    }
+  },
+
+  "providers": {
+    // The hosted open-weight models ride OpenCode's builtin models.dev
+    // catalog: the provider IDs below collide with catalog providers, so
+    // their models, capabilities, and packages come from the catalog merge,
+    // and each entry's "modelID" aliases the wire ID the EnMaaS gateway
+    // expects. This block is hand-maintained (not generated); limits are the
+    // gateway-verified values from docs/gateway.md, overriding the catalog's
+    // upstream defaults where they differ.
+    "zai": {
+      "settings": { "baseURL": "https://api.enmaas.devshift.net/v1" },
+      "env": ["ENMAAS_API_KEY"],
+      "models": {
+        "glm-5.3": {
+          "modelID": "rits/zai-org/glm-5-3",
+          "limit": { "context": 1048576, "output": 131072 },
+          "compatibility": { "supportsDeveloperRole": false }
+        }
+      }
+    },
+    "meta": {
+      "settings": { "baseURL": "https://api.enmaas.devshift.net/v1" },
+      "env": ["ENMAAS_API_KEY"],
+      "models": {
+        // Reasoning model with tool calling; output is a client-side
+        // ceiling, not a gateway limit.
+        "muse-spark-open": {
+          "modelID": "rits/meta-models/Muse-Spark-Open-816B-A42B-NVFP4",
+          "limit": { "context": 1048576, "output": 131072 },
+          "compatibility": { "supportsDeveloperRole": false }
+        }
+      }
+    },
+    // Inkling 2 Small uses a local provider id rather than colliding with the
+    // models.dev "thinkingmachines" provider: that catalog entry keys ~40
+    // Tinker models, and a collision would merge all of them into the EnMaaS
+    // config. The package is pinned to the OpenAI-compatible runtime and the
+    // wire modelID aliases the EnMaaS gateway id.
+    "inkling": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.enmaas.devshift.net/v1",
+        "apiKey": "{env:ENMAAS_API_KEY}"
+      },
+      "env": ["ENMAAS_API_KEY"],
+      "models": {
+        "Inkling-2-Small": {
+          "modelID": "rits/thinkingmachines/Inkling-2-Small",
+          "name": "Inkling 2 Small (EnMaaS)",
+          "reasoning": true,
+          "modalities": { "input": ["text", "image"], "output": ["text"] },
+          "limit": { "context": 1048576, "output": 1048576 },
+          "compatibility": { "supportsDeveloperRole": false }
+        }
+      }
+    },
+    "google": {
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.enmaas.devshift.net/v1",
+        "apiKey": "{env:ENMAAS_API_KEY}"
+      },
+      "env": ["ENMAAS_API_KEY"]
+    },
+    "anthropic": {
+      "settings": { "baseURL": "https://api.enmaas.devshift.net/v1" },
+      "env": ["ENMAAS_API_KEY"],
+      "models": {
+        // The proxy only accepts thinking: {type: "adaptive"} for claude.
+        "claude-opus-5-5": {
+          "settings": { "thinking": { "type": "adaptive" } }
+        },
+        "claude-sonnet-5-5": {
+          "settings": { "thinking": { "type": "adaptive" } }
+        }
+      }
+    },
+    "openai": {
+      "settings": { "baseURL": "https://api.enmaas.devshift.net/v1" },
+      "env": ["ENMAAS_API_KEY"]
+    }
+  },
+
+  // custom settings (deviating from standard EnMaaS OpenCode config
+  // ---------------------------------------------------------------
+  "disabled_providers": ["opencode", "mistral"],
+  "skills": {
+    "paths": [
+      "~/Projects/github.com/.claude/skills",
+      "~/Projects/github.com/kubevirt.io/ci-health/.claude/skills"
+    ]
+  },
+  "mcp": {
+    "atlassian": {
+      "type": "remote",
+      "url": "https://mcp.atlassian.com/v2/mcp",
+      "enabled": true
+    }
+  },
+  "permissions": [
+    { "action": "atlassian_*", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git fetch *", "effect": "allow" },
+    { "action": "shell", "resource": "git worktree *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "bash *", "effect": "allow" },
+    { "action": "shell", "resource": "node *", "effect": "allow" },
+    { "action": "shell", "resource": "command *", "effect": "allow" },
+    { "action": "shell", "resource": "shellcheck *", "effect": "allow" },
+    { "action": "shell", "resource": "curl *", "effect": "allow" },
+    { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+    { "action": "shell", "resource": "id *", "effect": "allow" },
+    { "action": "shell", "resource": "skopeo *", "effect": "allow" },
+    { "action": "shell", "resource": "kilo *", "effect": "allow" },
+    { "action": "shell", "resource": "which *", "effect": "allow" },
+    { "action": "shell", "resource": "readlink *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.tokens/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/home/dhiller/Projects/github.com/kubevirt.io/secrets/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/home/dhiller/.docker/secrets/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "/tmp/opencode/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/go/pkg/mod/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/Pictures/Screenshots/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.gimme/versions/go1.26.4.linux.amd64/src/crypto/tls/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.cache/bazel/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.cache/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.config/yamllint/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/Music/scripts/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/Projects/github.com/dhiller/claude-code-container-kilo/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/proc/self/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/tmp/kilo/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/usr/local/bin/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.gimme/versions/go1.26.4.linux.amd64/src/cmd/go/internal/load/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/usr/local/lib/node_modules/@kilocode/cli/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/home/dhiller/.gimme/versions/go1.26.4.linux.amd64/src/net/http/*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_addGraphContext", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_atlassianUserInfo", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_discover", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_executeRead", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getAccessibleAtlassianResources", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getCollaborators", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getConfluenceContent", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getGraphContext", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getGraphObject", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getJiraIssue", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getLoomObjectsContent", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getPeopleInfo", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getWorkActivity", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_getWorkPortfolio", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_listJiraIssueComments", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_search", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_searchConfluence", "resource": "*", "effect": "allow" },
+    { "action": "atlassian_searchJiraIssuesUsingJql", "resource": "*", "effect": "allow" }
+  ]
+}
