@@ -143,14 +143,32 @@
     ]
   },
   "mcp": {
-    "atlassian": {
-      "type": "remote",
-      "url": "https://mcp.atlassian.com/v2/mcp",
-      "enabled": true
+    "servers": {
+      "atlassian": {
+        "type": "remote",
+        "url": "https://mcp.atlassian.com/v2/mcp"
+      },
+      // Adopted from ~/Projects/github.com/.mcp.json (Claude Code format):
+      // command + args collapse into one command array. read_only moved into
+      // kubernetes-mcp-server.toml (symlinked into ~/.config/opencode/ like
+      // opencode.jsonc itself) because upstream removed the --read-only flag.
+      // npx resolves @latest on first start, so allow extra startup time.
+      "kubernetes": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "kubernetes-mcp-server@latest",
+          "--config",
+          "/home/dhiller/.config/opencode/kubernetes-mcp-server.toml"
+        ],
+        "timeout": { "startup": 60000 }
+      }
     }
   },
   "permissions": [
     { "action": "atlassian_*", "resource": "*", "effect": "ask" },
+    { "action": "kubernetes_*", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "gh pr view *", "effect": "allow" },
     { "action": "shell", "resource": "gh pr diff *", "effect": "allow" },
