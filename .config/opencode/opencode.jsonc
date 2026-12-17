@@ -228,5 +228,8 @@
     { "action": "atlassian_search", "resource": "*", "effect": "allow" },
     { "action": "atlassian_searchConfluence", "resource": "*", "effect": "allow" },
     { "action": "atlassian_searchJiraIssuesUsingJql", "resource": "*", "effect": "allow" }
+  ],
+  "plugins": [
+    "/home/dhiller/.config/openchamber/plugins/openchamber"
   ]
 }
