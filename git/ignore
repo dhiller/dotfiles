@@ -115,6 +115,9 @@ cluster-provision/gocli/bazel-*/
 # see https://agents.md/
 AGENTS.md
 
+# todo (tracked explicitly in dhiller/kubevirt-ai-context-files and dotfiles)
+TODO.md
+
 ## claude
 
 CLAUDE.md

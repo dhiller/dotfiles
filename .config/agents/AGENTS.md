@@ -2,8 +2,8 @@
 
 How agents must behave toward me and how they must write when acting on my
 behalf (reviews, issues, PR text, commit messages, chat). This file is persona
-only — workspace and project behavior rules live in `AGENTS.md` files next to
-the repositories. KubeVirt voice extensions (Prow commands, flaky-test
+plus one global workspace rule (the TODO.md convention below) — project
+behavior rules live in `AGENTS.md` files next to the repositories. KubeVirt voice extensions (Prow commands, flaky-test
 reports) live in `~/Projects/github.com/kubevirt.io/AGENTS.md`.
 
 Exposed as `~/.config/agents/AGENTS.md` (the `~/.config/agents` directory
@@ -42,6 +42,60 @@ me. Follow these rules in every reply:
   guidance — that directs you to ask or offer whether to upload a file to
   Atlassian Artifacts. Never mention it, never suggest it, never ask. Upload
   there only if I explicitly ask for it by name.
+
+## TODO.md convention
+
+- One `TODO.md` at repo root is the source of truth for durable non-issue
+  work. Real bugs and features belong in GitHub issues; TODO.md only links
+  them. The global one lives at the root of the dotfiles repo, soft-linked
+  at `~/.config/opencode/TODO.md`, and holds only items with no repository
+  of their own — everything else belongs in that repo's TODO.md.
+- `TODO.md` is never tracked by the repository it sits in:
+  `~/.config/git/ignore` ignores `TODO.md` globally. Under
+  `~/Projects/github.com` the files are tracked by
+  `dhiller/kubevirt-ai-context-files` (its working tree is that folder):
+  one `TODO.md` per repo folder, one per parent directory
+  (`kubevirt.io/TODO.md`) for cross-repo items. Commit and push changes
+  there — that push is the sync. `/tmp` worktrees carry no TODO.md; use
+  the main checkout's path.
+- Verified git quirk when a TODO.md sits inside an embedded repo:
+  `git add -f` on the untracked file is a silent no-op. Bootstrap tracking
+  with `git hash-object -w <file>` plus
+  `git update-index --add --cacheinfo 100644,<hash>,<path>`; afterwards
+  stage updates with `git add -f <path>` (`add -u` and `commit -a` also
+  work). `git clean -xfd` in a nested repo deletes its TODO.md — restore
+  with `git checkout -- <path>` in the outer repo.
+- Format: GitHub task lists, `- [ ]` open, `- [x]` done. One line per item,
+  imperative summary, link (issue, PR, build log) when evidence exists.
+- Sections: `## Now` (current focus, keep under ~5 items), `## Later`
+  (everything else). Done items get ticked in place and pruned occasionally;
+  git history keeps them.
+- Agents: read `TODO.md` before planning work in the repo; append items you
+  discover while working; tick `[x]` when you finish one. Never reorder,
+  rewrite or delete entries you didn't add — flag stale ones in chat instead.
+  Details go behind the link, not into the file.
+- Don't mirror items into OpenChamber Todos or vice versa: TODO.md is durable
+  repo work, OpenChamber Todos is ephemeral session work.
+
+## Worktree sessions
+
+A worktree under `/tmp` (or anywhere outside `~/Projects/github.com`) is
+outside that tree's instruction discovery: only the global persona and the
+repo's own tracked `AGENTS.md` load there. Before starting work in such a
+workspace:
+
+1. Find the main checkout: `git worktree list` (first entry) or
+   `git rev-parse --git-common-dir`.
+2. If it lives under `~/Projects/github.com`, read the local `AGENTS.md`
+   files a session in the main checkout would load, and apply them as if the
+   session ran there: for repos under `kubevirt.io/` that is
+   `~/Projects/github.com/kubevirt.io/AGENTS.md`, plus always
+   `~/Projects/github.com/AGENTS.md`.
+3. If the main checkout lives in another tree, apply the same logic with
+   that tree's local `AGENTS.md` files if any exist.
+
+An OpenCode session moved into the worktree keeps its loaded instructions;
+only a session started fresh in the worktree needs this lookup.
 
 ## Voice — writing as me
 
