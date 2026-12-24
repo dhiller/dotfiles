@@ -1,0 +1,27 @@
+# OpenCode shared background service.
+#
+# The provider key must reach the server through ONE of:
+#   - a systemd drop-in (systemctl --user edit opencode.service):
+#       [Service]
+#       Environment=ENMAAS_API_KEY=<token>
+#   - the persisted opencode service config:
+#       opencode service set env ENMAAS_API_KEY '<token>'
+# 'serve --service' reads the persisted config; it never inherits an
+# interactive shell.
+#
+# Manage with: systemctl --user start|stop|restart|status opencode.service
+
+[Unit]
+Description=OpenCode shared background service
+
+[Service]
+# Fail before touching a running service when no key is configured anywhere.
+ExecStartPre=sh -c 'test -n "$ENMAAS_API_KEY" || grep -q ENMAAS_API_KEY %h/.config/opencode/service.json'
+# Adopt port 49374 from a client-spawned service, if one is running.
+ExecStartPre=-%h/.opencode/bin/opencode service stop
+ExecStart=%h/.opencode/bin/opencode serve --service
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
