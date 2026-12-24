@@ -55,8 +55,10 @@ me. Follow these rules in every reply:
   `~/Projects/github.com` the files are tracked by
   `dhiller/kubevirt-ai-context-files` (its working tree is that folder):
   one `TODO.md` per repo folder, one per parent directory
-  (`kubevirt.io/TODO.md`) for cross-repo items. Commit and push changes
-  there — that push is the sync. `/tmp` worktrees carry no TODO.md; use
+  (`kubevirt.io/TODO.md`) for cross-repo items. Stage changes there
+  (`git add -f`, or the bootstrap pair for a new file) — never commit;
+  the owner commits and pushes personally, that push is the sync.
+  `/tmp` worktrees carry no TODO.md; use
   the main checkout's path.
 - Verified git quirk when a TODO.md sits inside an embedded repo:
   `git add -f` on the untracked file is a silent no-op. Bootstrap tracking
