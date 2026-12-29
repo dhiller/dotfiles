@@ -1,0 +1,7 @@
+[Unit]
+Description=Weekly check for upstream OpenCode config updates
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/github.com
+ExecStart=%h/Projects/github.com/dhiller/utility-scripts/opencode/config-sync-check.sh
