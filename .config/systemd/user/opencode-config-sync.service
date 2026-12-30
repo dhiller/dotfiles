@@ -1,5 +1,5 @@
 [Unit]
-Description=Weekly check for upstream OpenCode config updates
+Description=Daily check for upstream OpenCode config updates
 
 [Service]
 Type=oneshot

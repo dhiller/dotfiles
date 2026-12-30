@@ -1,8 +1,8 @@
 [Unit]
-Description=Weekly trigger for the upstream OpenCode config check
+Description=Daily trigger for the upstream OpenCode config check
 
 [Timer]
-OnCalendar=Mon *-*-* 09:00:00
+OnCalendar=daily
 Persistent=true
 
 [Install]
