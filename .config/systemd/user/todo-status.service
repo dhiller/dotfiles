@@ -1,0 +1,23 @@
+# Daily TODO status report generator.
+#
+# Runs at every graphical login and renders the report to
+# ~/.local/state/todo-status/STATUS.md; a zshrc hook prints it on the
+# first terminal of the day. The generating script lives in
+# dhiller/utility-scripts (todo/daily-status.sh).
+#
+# Managed in this dotfiles repo and soft-linked from
+# ~/.config/systemd/user/todo-status.service (same convention as
+# opencode.service).
+#
+# Manage with: systemctl --user start|status todo-status.service
+
+[Unit]
+Description=Daily TODO status report generator
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/github.com
+ExecStart=%h/Projects/github.com/dhiller/utility-scripts/todo/daily-status.sh
+
+[Install]
+WantedBy=graphical-session.target
