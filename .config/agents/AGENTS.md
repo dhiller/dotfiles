@@ -62,7 +62,7 @@ me. Follow these rules in every reply:
   push is the sync. `/tmp` worktrees carry no TODO.md; use the main
   checkout's path. The global dotfiles TODO.md follows the same rule:
   changes to it are committed and pushed to the dotfiles repo's
-  `origin linux` immediately by the agent making them (pathspec
+  `origin worklaptop` immediately by the agent making them (pathspec
   `chore(TODO)` commit, signoff, `Assisted-by` trailer). Everything
   else in dotfiles stays stage-only; the owner commits.
 - Verified git quirk when a TODO.md sits inside an embedded repo:
