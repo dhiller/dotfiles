@@ -64,7 +64,12 @@ me. Follow these rules in every reply:
   changes to it are committed and pushed to the dotfiles repo's
   `origin worklaptop` immediately by the agent making them (pathspec
   `chore(TODO)` commit, signoff, `Assisted-by` trailer). Everything
-  else in dotfiles stays stage-only; the owner commits.
+  else in dotfiles stays stage-only; the owner commits — except
+  changes applied from the opencode-config-sync skill's adoption
+  plan, which the applying agent may commit and push under that
+  skill's guard (every previous commit on the branch already
+  pushed; details in the skill's "Applying approved changes"
+  section).
 - Verified git quirk when a TODO.md sits inside an embedded repo:
   `git add -f` on the untracked file is a silent no-op. Bootstrap tracking
   with `git hash-object -w <file>` plus
