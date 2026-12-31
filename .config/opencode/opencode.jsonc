@@ -27,7 +27,7 @@
       "model": "openai/gpt-6-luna#low",
       "mode": "subagent"
     },
-    "astra": { "model": "openai/gpt-6.2-astra", "mode": "subagent" },
+    "astra": { "model": "openai/gpt-6.3-astra", "mode": "subagent" },
     // Gemini models
     "flash": {
       "model": "google/gemini-3.8-flash",
